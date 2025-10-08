@@ -1,20 +1,18 @@
-export default function Cell({ done, onClick, onDoubleClick, date }) {
+// src/components/Cell.jsx
+export default function Cell({ date, done, onClick, onDoubleClick }) {
   return (
     <div
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       style={{
-        width: "50px",
-        height: "50px",
+        height: 54,
+        borderRadius: 10,
+        background: done ? "#4CAF50" : "#e6e6e6",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        borderRadius: "8px",
-        backgroundColor: done ? "#4CAF50" : "#ddd",
-        color: done ? "white" : "black",
+        fontWeight: 700,
         cursor: "pointer",
-        fontWeight: "bold",
-        transition: "all 0.2s ease",
         userSelect: "none",
       }}
     >

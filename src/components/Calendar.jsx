@@ -1,22 +1,26 @@
-import { useState } from "react";
-import Cell from "./Cell";
+// src/components/Calendar.jsx
+import React from "react";
 import DayGrid from "./DayGrid";
 
-export default function Calendar() {
-  const [currentDate, setCurrentDate] = useState(new Date());
-
+export default function Calendar({ currentDate, setCurrentDate }) {
   const monthName = currentDate.toLocaleString("default", { month: "long" });
   const year = currentDate.getFullYear();
 
   const goPrev = () => {
-    const newDate = new Date(currentDate);
-    newDate.setMonth(currentDate.getMonth() - 1);
+    const newDate = new Date(
+      currentDate.getFullYear(),
+      currentDate.getMonth() - 1,
+      1
+    );
     setCurrentDate(newDate);
   };
 
   const goNext = () => {
-    const newDate = new Date(currentDate);
-    newDate.setMonth(currentDate.getMonth() + 1);
+    const newDate = new Date(
+      currentDate.getFullYear(),
+      currentDate.getMonth() + 1,
+      1
+    );
     setCurrentDate(newDate);
   };
 
@@ -26,22 +30,24 @@ export default function Calendar() {
         style={{
           display: "flex",
           justifyContent: "center",
-          gap: "20px",
+          gap: 16,
           alignItems: "center",
-          marginBottom: "10px",
+          marginBottom: 6,
         }}
       >
-        <button onClick={goPrev} style={{ fontSize: "18px" }}>
+        <button onClick={goPrev} style={{ padding: "8px 12px" }}>
           ‹
         </button>
-        <h2 style={{ margin: "0" }}>
+        <h2 style={{ margin: 0 }}>
           {monthName} {year}
         </h2>
-        <button onClick={goNext} style={{ fontSize: "18px" }}>
+        <button onClick={goNext} style={{ padding: "8px 12px" }}>
           ›
         </button>
       </div>
-      {/* existing grid rendering below */}
+
+      {/* DayGrid receives currentDate so it can render the exact month grid */}
+      <DayGrid currentDate={currentDate} />
     </div>
   );
 }

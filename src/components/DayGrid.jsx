@@ -1,126 +1,121 @@
-import { useState, useEffect } from "react";
+// src/components/DayGrid.jsx
+import React, { useState, useEffect, useRef } from "react"; // 👈 Import useRef
 import Cell from "./Cell";
 import NotesModal from "./NotesModal";
-import { saveProgress, loadProgress } from "../utils/storage";
+import { loadProgress, saveProgress } from "../utils/storage";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export default function DayGrid() {
-  const today = new Date();
-  const [days, setDays] = useState([]);
-  const [notes, setNotes] = useState({});
-  const [selectedDate, setSelectedDate] = useState(null);
+function toKey(date) {
+  // returns yyyy-mm-dd
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
-  const year = today.getFullYear();
-  const month = today.getMonth(); // 0-based (0 = Jan)
-  const startOfMonth = new Date(year, month, 1);
-  const endOfMonth = new Date(year, month + 1, 0);
-  const totalDays = endOfMonth.getDate();
+export default function DayGrid({ currentDate }) {
+  const [data, setData] = useState({});
+  const [selectedDateKey, setSelectedDateKey] = useState(null);
 
-  // how many blank slots before the first day
-  const startDay = startOfMonth.getDay();
-
-  const getDateLabel = (day) => {
-    const date = new Date(year, month, day);
-    return date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  };
+  const isInitialMount = useRef(true); // Load data once on mount
 
   useEffect(() => {
     const saved = loadProgress();
-    if (saved) {
-      setDays(saved.days || {});
-      setNotes(saved.notes || {});
-    }
+    setData(saved);
   }, []);
 
-  const toggleDay = (day) => {
-    const dateKey = getDateLabel(day);
-    const updated = { ...days, [dateKey]: !days[dateKey] };
-    setDays(updated);
-    saveProgress({ days: updated, notes });
-  };
-
-  const openNote = (day) => {
-    const dateKey = getDateLabel(day);
-    setSelectedDate(dateKey);
-  };
-
-  const saveNote = (dateLabel, text) => {
-    const updatedNotes = { ...notes, [dateLabel]: text };
-    setNotes(updatedNotes);
-    saveProgress({ days, notes: updatedNotes });
-    setSelectedDate(null);
-  };
-
-  const renderCells = () => {
-    const cells = [];
-
-    // blank cells before start
-    for (let i = 0; i < startDay; i++) {
-      cells.push(<div key={`empty-${i}`}></div>);
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false; // Mark as loaded
+    } else {
+      saveProgress(data);
     }
+  }, [data]);
 
-    for (let d = 1; d <= totalDays; d++) {
-      const dateKey = getDateLabel(d);
-      const done = days[dateKey];
-      cells.push(
-        <Cell
-          key={dateKey}
-          done={done}
-          onClick={() => toggleDay(d)}
-          onDoubleClick={() => openNote(d)}
-          date={d}
-        />
-      );
-    }
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const startOfMonth = new Date(year, month, 1);
+  const totalDays = new Date(year, month + 1, 0).getDate();
+  const startDay = startOfMonth.getDay(); // 0..6
 
-    return cells;
+  const cells = []; // leading blanks
+  for (let i = 0; i < startDay; i++) cells.push(null);
+
+  for (let d = 1; d <= totalDays; d++) {
+    const dateObj = new Date(year, month, d);
+    const key = toKey(dateObj);
+    const cellInfo = data[key] || { done: false, note: "" };
+    cells.push({ day: d, key, ...cellInfo });
+  }
+
+  const toggleDone = (key) => {
+    setData((prev) => {
+      const prevItem = prev[key] || { done: false, note: "" }; // Create a new object for the key to ensure React detects the change
+      const next = { ...prev, [key]: { ...prevItem, done: !prevItem.done } };
+      return next;
+    });
+  };
+
+  const openNotes = (key) => {
+    setSelectedDateKey(key);
+  };
+
+  const saveNote = (key, noteText) => {
+    setData((prev) => {
+      const prevItem = prev[key] || { done: false, note: "" }; // Create a new object for the key to ensure React detects the change
+      const next = { ...prev, [key]: { ...prevItem, note: noteText } };
+      return next;
+    });
+    setSelectedDateKey(null);
   };
 
   return (
-    <div style={{ textAlign: "center" }}>
-      <h2 style={{ marginTop: "20px" }}>
-        {today.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-      </h2>
+    <div style={{ maxWidth: 520, margin: "auto" }}>
+      {" "}
       <div
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(7, 1fr)",
-          gap: "8px",
-          padding: "20px",
-          maxWidth: "400px",
-          margin: "auto",
-          userSelect: "none",
+          gap: 8,
+          marginBottom: 8,
         }}
       >
-        {WEEKDAYS.map((day) => (
-          <div
-            key={day}
-            style={{
-              fontWeight: "bold",
-              marginBottom: "5px",
-              textAlign: "center",
-              fontSize: "14px",
-            }}
-          >
-            {day}
+        {" "}
+        {WEEKDAYS.map((w) => (
+          <div key={w} style={{ fontWeight: "600", textAlign: "center" }}>
+            {w}{" "}
           </div>
-        ))}
-
-        {renderCells()}
-      </div>
-
+        ))}{" "}
+      </div>{" "}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(7, 1fr)",
+          gap: 8,
+        }}
+      >
+        {" "}
+        {cells.map((cell, i) => {
+          if (!cell) return <div key={`blank-${i}`} style={{ height: 54 }} />;
+          return (
+            <Cell
+              key={cell.key}
+              date={cell.day}
+              done={cell.done}
+              onClick={() => toggleDone(cell.key)}
+              onDoubleClick={() => openNotes(cell.key)}
+            />
+          );
+        })}{" "}
+      </div>{" "}
       <NotesModal
-        isOpen={selectedDate !== null}
-        onClose={() => setSelectedDate(null)}
-        onSave={saveNote}
-        dateLabel={selectedDate}
-        note={notes[selectedDate]}
-      />
+        isOpen={!!selectedDateKey}
+        dateLabel={selectedDateKey}
+        note={(selectedDateKey && data[selectedDateKey]?.note) || ""}
+        onClose={() => setSelectedDateKey(null)}
+        onSave={(key, text) => saveNote(key, text)}
+      />{" "}
     </div>
   );
 }

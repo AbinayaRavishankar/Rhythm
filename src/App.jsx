@@ -1,17 +1,21 @@
-import React from "react";
+// src/App.jsx
+import React, { useState } from "react";
 import Calendar from "./components/Calendar";
-import DayGrid from "./components/DayGrid";
-function App() {
+import "./index.css";
+
+export default function App() {
+  // single source of truth for the visible month
+  const [currentDate, setCurrentDate] = useState(new Date()); // defaults to today
+
   return (
     <div style={{ textAlign: "center", padding: "40px" }}>
-      <h1>
-        Rangan <span style={{ fontSize: "1.5rem" }}>👺</span>
+      <h1 style={{ fontSize: "40px" }}>
+        Rangan <span>👺</span>
       </h1>
       <p>Tap the squares to mark your day done</p>
-      <Calendar />
-      <DayGrid />
+
+      {/* pass currentDate + setter into Calendar */}
+      <Calendar currentDate={currentDate} setCurrentDate={setCurrentDate} />
     </div>
   );
 }
-
-export default App;
