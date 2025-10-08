@@ -50,12 +50,26 @@ export default function DayGrid({ currentDate }) {
   }
 
   const toggleDone = (key) => {
+    const today = new Date();
+    const clickedDate = new Date(key); // key is yyyy-mm-dd
+
+    // Reset times for fair comparison
+    today.setHours(0, 0, 0, 0);
+    clickedDate.setHours(0, 0, 0, 0);
+
+    // Prevent marking past dates
+    if (clickedDate < today) {
+      alert("You can't mark past days!");
+      return;
+    }
+
     setData((prev) => {
-      const prevItem = prev[key] || { done: false, note: "" }; // Create a new object for the key to ensure React detects the change
+      const prevItem = prev[key] || { done: false, note: "" };
       const next = { ...prev, [key]: { ...prevItem, done: !prevItem.done } };
       return next;
     });
   };
+
 
   const openNotes = (key) => {
     setSelectedDateKey(key);
@@ -69,6 +83,7 @@ export default function DayGrid({ currentDate }) {
     });
     setSelectedDateKey(null);
   };
+  
 
   return (
     <div style={{ maxWidth: 520, margin: "auto" }}>
@@ -98,11 +113,19 @@ export default function DayGrid({ currentDate }) {
         {" "}
         {cells.map((cell, i) => {
           if (!cell) return <div key={`blank-${i}`} style={{ height: 54 }} />;
+            const today = new Date();
+            const cellDate = new Date(cell.key);
+            today.setHours(0, 0, 0, 0);
+            cellDate.setHours(0, 0, 0, 0);
+            const isPast = cellDate < today;
+
           return (
             <Cell
+              className="day-cell"
               key={cell.key}
               date={cell.day}
               done={cell.done}
+              isPast={isPast}
               onClick={() => toggleDone(cell.key)}
               onDoubleClick={() => openNotes(cell.key)}
             />
