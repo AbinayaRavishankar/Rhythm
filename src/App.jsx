@@ -14,7 +14,6 @@ export default function App() {
       </h1>
       <p>Tap the squares to mark your day done</p>
 
-      {/* pass currentDate + setter into Calendar */}
       <Calendar currentDate={currentDate} setCurrentDate={setCurrentDate} />
     </div>
   );

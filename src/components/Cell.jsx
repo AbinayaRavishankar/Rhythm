@@ -1,7 +1,7 @@
 export default function Cell({ date, done, isPast, onClick, onDoubleClick }) {
   const background = isPast
     ? done
-      ? "#00FF00"
+      ? "#1C651B"
       : "#808080"
     : done
     ? "#4CAF50"
